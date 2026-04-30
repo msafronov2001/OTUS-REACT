@@ -29,38 +29,48 @@ function App() {
         addMessage("🚀 Запрос отправлен...");
 
         try {
-            if (shouldFail(0.25)) {
+            if (shouldFail(0.1)) {
                 throw new Error("Simulated network error");
             }
 
             const response = await axios.get(url);
 
-            if (shouldFail(0.2)) {
-                throw new Error("Simulated processing error");
-            }
-
-
             addMessage("📡 Ответ получен");
 
             await delay(600);
+
+            let fact = response.data.fact;
+
+            if (shouldFail(0.3)) {
+                fact = null;
+            }
+
+            if (!fact) {
+                throw new Error("not_found");
+            }
+
+            if (shouldFail(0.2)) {
+                throw new Error("Simulated processing error");
+            }
 
             addMessage("✅ Данные обработаны");
 
             await delay(600);
 
-            setFact(response.data.fact);
+            setFact(fact);
 
         } catch (err) {
             await delay(500);
 
             addMessage("❌ Ошибка запроса");
-
             if (err.message.includes("network")) {
-                setError("Сетевая ошибка");
+                setError("🌐 Сетевая ошибка");
             } else if (err.message.includes("processing")) {
-                setError("Ошибка обработки данных");
+                setError("⚙️ Ошибка обработки данных");
             } else if (err.response) {
-                setError(`Ошибка сервера: ${err.response.status}`);
+                setError(`🔍 Ошибка сервера: ${err.response.status}`);
+            } else if (err.message.includes("not_found")){
+                setError("🔍 Факт не найден");
             } else {
                 setError("Что-то пошло не так");
             }
