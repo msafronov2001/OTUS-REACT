@@ -1,7 +1,14 @@
-import "../styles/App.css";
+import { Alert } from 'react-bootstrap';
 
 function ErrorCard({ message }) {
-    return <div className="card error-card">{message}</div>;
+    return (
+        <Alert
+            variant="danger"
+            className="mt-3"
+        >
+            {message}
+        </Alert>
+    );
 }
 
 export default ErrorCard;
